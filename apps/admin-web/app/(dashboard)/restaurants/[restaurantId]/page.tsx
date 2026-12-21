@@ -174,6 +174,16 @@ export default async function RestaurantDetailPage({
                 hint="Si se desactiva, la tienda deja de existir para el público"
                 disabled={!administers || (!viewer.is_platform_admin && viewer.role !== 'owner')}
               />
+              {!restaurant.food_court_id && (
+                <ToggleRow
+                  id={restaurant.id}
+                  field="counter_ordering"
+                  value={restaurant.counter_ordering}
+                  label="Pedidos en caja"
+                  hint="El personal ordena por el cliente: celular opcional y vuelve al menú tras cada pedido"
+                  disabled={!administers}
+                />
+              )}
             </div>
 
             <dl className="mt-4 border-t border-line pt-3 text-xs">
@@ -204,7 +214,7 @@ function ToggleRow({
   disabled,
 }: {
   id: string;
-  field: 'is_open' | 'is_active';
+  field: 'is_open' | 'is_active' | 'counter_ordering';
   value: boolean;
   label: string;
   hint: string;

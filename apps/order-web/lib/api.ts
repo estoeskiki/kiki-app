@@ -48,6 +48,7 @@ export async function getPublicStorefront(args: { slug?: string; tableToken?: st
         logoUrl: result.restaurant.logo_url ?? null,
         welcomeBgUrl: result.restaurant.welcome_bg_url ?? null,
         slogan: result.restaurant.slogan ?? null,
+        counterOrdering: result.restaurant.counter_ordering === true,
       },
       tableId: result.table_id ?? null,
       tableLabel: result.table_label ?? null,

@@ -21,7 +21,7 @@ export function FlagSwitch({
   size = 'md',
 }: {
   id: string;
-  field: 'is_open' | 'is_active';
+  field: 'is_open' | 'is_active' | 'counter_ordering';
   value: boolean;
   /** Accessible name — the visible caption, when there is one, is the caller's. */
   label: string;
@@ -66,7 +66,7 @@ export function FlagSwitch({
         role="switch"
         aria-checked={value}
         aria-label={label}
-        title={value ? 'Cerrar' : 'Abrir'}
+        title={field === 'is_open' ? (value ? 'Cerrar' : 'Abrir') : value ? 'Desactivar' : 'Activar'}
         className={`relative flex ${track} shrink-0 cursor-pointer items-center rounded-full border px-0.5 transition-colors duration-200 focus-visible:outline-none focus:ring-2 focus:ring-primary/40 ${
           value
             ? 'border-primary/50 bg-primary/25'

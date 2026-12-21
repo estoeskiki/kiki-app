@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
-import { useSessionStore } from '@/store/useSessionStore';
+import { selectCounterOrdering, useSessionStore } from '@/store/useSessionStore';
 import { useLastOrderStore } from '@/store/useLastOrderStore';
 import { createWebOrder, validateCart, CartInvalidError } from '@/lib/api';
 import { formatCurrency } from '@/lib/currency';
@@ -55,6 +55,8 @@ export default function CheckoutPage() {
   const orderType = useSessionStore((s) => s.orderType);
   const setOrderType = useSessionStore((s) => s.setOrderType);
   const getTaxRate = useSessionStore((s) => s.getTaxRate);
+  // Staff ordering at the counter: only the name is required.
+  const counterOrdering = useSessionStore(selectCounterOrdering);
   // Demo storefronts (/demo-1, /demo-2) pay "online" through a simulated
   // gateway instead of on delivery — see lib/demo.ts.
   const demo = getDemo(tableToken);
@@ -155,8 +157,10 @@ export default function CheckoutPage() {
 
   const phoneDigits = customerPhone.replace(/-/g, '');
   const isPhoneValid = phoneDigits.length >= 8;
+  // Optional in counter ordering, but a number that was typed must still be valid.
+  const isPhoneOk = isPhoneValid || (counterOrdering && phoneDigits.length === 0);
 
-  const canSubmit = items.length > 0 && customerName.trim().length > 0 && isPhoneValid && !isSubmitting && !hasBlocked;
+  const canSubmit = items.length > 0 && customerName.trim().length > 0 && isPhoneOk && !isSubmitting && !hasBlocked;
 
   const payYappyNow = yappyNow && paymentMethod === 'yappy';
   const aliasDigits = (yappyAlias ?? phoneDigits).replace(/\D/g, '');
@@ -431,7 +435,7 @@ export default function CheckoutPage() {
           <input
             value={customerPhone}
             onChange={(e) => setCustomerPhone(sanitizePhoneInput(e.target.value))}
-            placeholder="Celular (ej. 61234567)"
+            placeholder={counterOrdering ? 'Celular (opcional)' : 'Celular (ej. 61234567)'}
             type="tel"
             inputMode="tel"
             className="h-12 rounded-lg border border-border-light bg-surface px-4 font-body text-text-primary outline-none focus:border-primary"

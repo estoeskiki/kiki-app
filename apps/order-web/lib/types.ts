@@ -70,6 +70,9 @@ export interface RestaurantSummary {
   logoUrl?: string | null;
   welcomeBgUrl?: string | null;
   slogan?: string | null;
+  // Staff take orders at the counter (058_counter_ordering): phone optional,
+  // confirmation returns to the menu. Standalone restaurants only.
+  counterOrdering?: boolean;
 }
 
 export interface FoodCourtSummary {
