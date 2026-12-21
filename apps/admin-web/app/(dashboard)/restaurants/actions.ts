@@ -154,14 +154,16 @@ export async function updateRestaurant(formData: FormData) {
  * `is_open` is the day-to-day "accepting orders" switch; `is_active` is the
  * structural "this storefront exists publicly" flag (023_restaurant_visibility).
  * They are deliberately separate — closing for the night must not unpublish a
- * restaurant.
+ * restaurant. `counter_ordering` (058_counter_ordering) is for staff ordering
+ * for customers on a shared device: order-web stops requiring the phone and
+ * returns to the menu after each order.
  */
 export async function setRestaurantFlag(formData: FormData) {
   const viewer = await requireViewer();
   if (!canAdminister(viewer)) fail('No tienes permiso para cambiar el estado');
 
   const id = uuid.parse(formData.get('id'));
-  const field = z.enum(['is_open', 'is_active']).parse(formData.get('field'));
+  const field = z.enum(['is_open', 'is_active', 'counter_ordering']).parse(formData.get('field'));
   const value = formData.get('value') === 'true';
 
   await assertRestaurantInScope(id);
@@ -170,7 +172,12 @@ export async function setRestaurantFlag(formData: FormData) {
     fail('Solo el propietario puede ocultar o publicar un restaurante');
   }
 
-  const patch = field === 'is_open' ? { is_open: value } : { is_active: value };
+  const patch =
+    field === 'is_open'
+      ? { is_open: value }
+      : field === 'is_active'
+        ? { is_active: value }
+        : { counter_ordering: value };
 
   const supabase = await createClient();
   const { error } = await supabase.from('restaurants').update(patch).eq('id', id);

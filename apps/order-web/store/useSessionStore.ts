@@ -141,3 +141,9 @@ export const useSessionStore = create<SessionState>()(
     },
   ),
 );
+
+// Staff are ordering for customers at the counter (058_counter_ordering):
+// checkout doesn't require a phone, and the confirmation screen returns to the
+// menu instead of opening the tracker. Standalone restaurant storefronts only.
+export const selectCounterOrdering = (s: SessionState): boolean =>
+  s.mode === 'restaurant' && s.restaurants.some((r) => r.id === s.restaurantId && r.counterOrdering === true);

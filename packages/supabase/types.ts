@@ -113,6 +113,9 @@ export interface Database {
           // Public visibility (023_restaurant_visibility): false hides the
           // storefront without deleting any data.
           is_active: boolean
+          // 058_counter_ordering: staff order for customers at the counter —
+          // order-web makes the phone optional and returns to the menu.
+          counter_ordering: boolean
           created_at: string
         }
         Insert: Partial<Database['public']['Tables']['restaurants']['Row']> & { org_id: string; name: string; slug: string }
